@@ -57,11 +57,14 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 SUPABASE_SECRET_KEY=your-supabase-secret-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+CLOUDFLARE_API_TOKEN=your-workers-ai-api-token
 ```
 
 Add `http://localhost:3000/auth/callback` to the Supabase project's allowed
 redirect URLs. For deployment, add your Vercel domain's matching callback URL
-and set `NEXT_PUBLIC_SITE_URL` to that domain.
+and set `NEXT_PUBLIC_SITE_URL` to that domain. Cloudflare values are used only
+by server routes and must never use a `NEXT_PUBLIC_` prefix.
 
 ### 5. Run locally
 
@@ -170,6 +173,64 @@ signed download links.
 - Switch Light/Dark from the profile sheet, reload, and confirm the choice
   persists on the device.
 
+## Phase 4: AI writing and backgrounds
+
+Apply
+[`supabase/migrations/0003_phase4.sql`](./supabase/migrations/0003_phase4.sql)
+after `0002_phase3.sql`. It adds the team-wide AI background library and its
+RLS policies. The migration reuses the private `design-assets` bucket created
+by Phase 3.
+
+### Configure Cloudflare Workers AI
+
+1. In Cloudflare, open **Workers AI → Use REST API** and create a Workers AI
+   API token. The token needs **Workers AI - Read** and **Workers AI - Edit**
+   permissions.
+2. Copy your Cloudflare **Account ID** and add it and the API token to
+   `.env.local` as `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+3. Add both variables to Vercel's server-side environment settings. Do not
+   expose the token in browser code or a `NEXT_PUBLIC_` variable. Restart the
+   local dev server after changing `.env.local`.
+
+Herald AI uses the current Cloudflare model IDs
+[`@cf/meta/llama-3.3-70b-instruct-fp8-fast`](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)
+for writing and
+[`@cf/black-forest-labs/flux-1-schnell`](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/)
+for backgrounds. All model calls are server-side through one provider module.
+
+The Cloudflare Workers AI free allocation is **10,000 Neurons per account per
+day**, resetting at 00:00 UTC. It is shared across that Cloudflare account's
+Workers AI usage. On the Free Workers plan, requests stop when the allowance
+is exhausted; paid-plan overage is billed. Herald AI shows a friendly retry
+message when Cloudflare reports a quota or rate limit. See Cloudflare's
+[current pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+and [rate limits](https://developers.cloudflare.com/workers-ai/platform/limits/)
+before increasing usage.
+
+### AI writing and images
+
+Open **Create → AI writing** for editable captions, hashtags, announcement
+scripts or sermon summaries based on details and notes you provide. Review
+names, dates and claims before publishing. AI writing does not generate lyrics
+or scripture.
+
+Open **Create → AI backgrounds** to generate a visual background from a
+prompt. Prompts instruct FLUX to avoid text and people; review each generated
+image before use. Save backgrounds to the team library, download them, or
+choose **Use in flyer** to load one into the flyer editor. The app always draws
+flyer text separately from AI-generated images.
+
+### Phase 4 checks
+
+- Apply `0003_phase4.sql` after the Phase 3 migration and configure the two
+  server-only Cloudflare variables.
+- Generate each AI writing type, edit the result, and copy it. Check invalid
+  input and quota/configuration errors are shown clearly.
+- Generate a background, review and save it, reload the library, then reuse it
+  in the flyer editor.
+- Confirm AI text/images work only for signed-in team members and that
+  scripture and lyrics remain user/source-supplied rather than AI-generated.
+
 ## Environment variables
 
 | Variable | Used by | Purpose |
@@ -178,6 +239,8 @@ signed download links.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server | Public Supabase key; protected by RLS |
 | `SUPABASE_SECRET_KEY` | Server only | Sends admin invitations; bypasses RLS |
 | `NEXT_PUBLIC_SITE_URL` | Server | Builds the auth invitation callback URL |
+| `CLOUDFLARE_ACCOUNT_ID` | Server only | Cloudflare Workers AI account |
+| `CLOUDFLARE_API_TOKEN` | Server only | Workers AI REST API token; Read and Edit permissions |
 
 For older Supabase projects, `SUPABASE_SERVICE_ROLE_KEY` is also accepted as a
 legacy alternative. Never expose either privileged key in a `NEXT_PUBLIC_`

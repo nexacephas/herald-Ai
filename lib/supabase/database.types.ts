@@ -174,6 +174,38 @@ export type Database = {
           },
         ];
       };
+      ai_backgrounds: {
+        Row: {
+          id: string;
+          prompt: string;
+          asset_path: string;
+          created_by: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          prompt: string;
+          asset_path: string;
+          created_by: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          prompt?: string;
+          asset_path?: string;
+          created_by?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ai_backgrounds_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {

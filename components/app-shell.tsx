@@ -46,9 +46,16 @@ const createTools = [
     href: "/create/verse",
   },
   {
+    label: "AI backgrounds",
+    description: "Generate a reusable visual background",
+    icon: Sparkles,
+    href: "/create/backgrounds",
+  },
+  {
     label: "AI writing",
     description: "Draft captions and announcements",
     icon: Sparkles,
+    href: "/create/writing",
   },
 ] satisfies Array<{
   label: string;
@@ -305,6 +312,12 @@ function getPageTitle(pathname: string) {
   }
   if (pathname.startsWith("/create/verse")) {
     return "Verse graphic";
+  }
+  if (pathname.startsWith("/create/backgrounds")) {
+    return "AI backgrounds";
+  }
+  if (pathname.startsWith("/create/writing")) {
+    return "AI writing";
   }
   if (pathname.startsWith("/settings/brand")) {
     return "Brand kit";

@@ -8,7 +8,7 @@ import type { FlyerDesignPayload } from "@/lib/design-payloads";
 export default async function CreateFlyerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ design?: string }>;
+  searchParams: Promise<{ design?: string; background?: string }>;
 }) {
   const { current, brand, serviceTimes } = await loadCurrentBrandKit();
   if (!brand) {
@@ -36,10 +36,13 @@ export default async function CreateFlyerPage({
     );
   }
 
-  const designId = (await searchParams).design;
+  const { design: designId, background: backgroundId } = await searchParams;
   let initialData: FlyerDesignPayload | undefined;
   let initialPhotoUrl: string | null = null;
   if (designId) {
+    if (!isUuid(designId)) {
+      notFound();
+    }
     const { data, error } = await current.supabase
       .from("designs")
       .select("design_type, payload")
@@ -66,6 +69,29 @@ export default async function CreateFlyerPage({
       }
       initialPhotoUrl = background.signedUrl;
     }
+  } else if (backgroundId) {
+    if (!isUuid(backgroundId)) {
+      notFound();
+    }
+    const { data, error } = await current.supabase
+      .from("ai_backgrounds")
+      .select("asset_path")
+      .eq("id", backgroundId)
+      .maybeSingle();
+    if (error) {
+      throw new Error(`Could not load the selected AI background: ${error.message}`);
+    }
+    if (!data) {
+      notFound();
+    }
+    const { data: background, error: backgroundError } =
+      await current.supabase.storage
+        .from("design-assets")
+        .createSignedUrl(data.asset_path, 3600);
+    if (backgroundError) {
+      throw new Error(`Could not open the selected AI background: ${backgroundError.message}`);
+    }
+    initialPhotoUrl = background.signedUrl;
   }
 
   return (
@@ -75,5 +101,11 @@ export default async function CreateFlyerPage({
       initialPhotoUrl={initialPhotoUrl}
       serviceTimes={serviceTimes}
     />
+  );
+}
+
+function isUuid(value: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value,
   );
 }
