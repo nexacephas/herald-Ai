@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCurrentProfile } from "@/lib/auth";
 
 export default async function DashboardPage() {
-  const { supabase } = await requireCurrentProfile();
+  const { profile, supabase } = await requireCurrentProfile();
   const { data: settings, error } = await supabase
     .from("church_settings")
     .select("name, primary_color, secondary_color")
@@ -47,10 +47,10 @@ export default async function DashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#78827b]">
-              Phase 1
+              Your workspace
             </p>
             <h2 className="mt-1 text-xl font-semibold text-[#173a32]">
-              Get your team ready
+              Make something for your community
             </h2>
           </div>
           {settings?.name ? (
@@ -65,35 +65,62 @@ export default async function DashboardPage() {
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <SetupCard
-            number="01"
-            title="Set up your brand kit"
-            description="Add your church name, logo, colours, service times and contact details."
-            href="/settings/brand"
-            action="Open brand kit"
-          />
           {settings?.name ? (
             <SetupCard
-              number="02"
-              title="Invite your media team"
-              description="Give team members their own private Herald AI sign-in."
-              href="/settings/members"
-              action="Manage members"
+              number="01"
+              title="Create a flyer"
+              description="Choose a church event template, add your details and export a ready-to-share PNG."
+              href="/create/flyer"
+              action="Open flyer studio"
+            />
+          ) : profile.role === "admin" ? (
+            <SetupCard
+              number="01"
+              title="Set up your brand kit"
+              description="Add your church name, logo, colours, service times and contact details."
+              href="/settings/brand"
+              action="Open brand kit"
             />
           ) : (
+            <div className="rounded-2xl border border-[#e4e3dc] bg-white p-5 shadow-sm sm:p-6">
+              <span className="text-xs font-bold tracking-[0.15em] text-[#80652a]">
+                ADMIN SETUP
+              </span>
+              <h3 className="mt-3 font-semibold text-[#173a32]">
+                Your brand kit is being prepared
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-[#69746d]">
+                An admin needs to add your church identity before the flyer
+                studio is ready to use.
+              </p>
+            </div>
+          )}
+          {settings?.name ? (
             <div className="rounded-2xl border border-dashed border-[#d7d9d2] bg-white/50 p-5 sm:p-6">
               <span className="text-xs font-bold tracking-[0.15em] text-[#9aa19b]">
                 COMING NEXT
               </span>
               <h3 className="mt-3 font-semibold text-[#536159]">
-                Your team media tools
+                More tools for your team
               </h3>
               <p className="mt-2 text-sm leading-6 text-[#7b857e]">
-                Flyer creation, lyric slides and more will build on this shared
-                church identity.
+                Lyric slides, verse graphics, reusable design history and more
+                are planned for upcoming phases.
               </p>
             </div>
-          )}
+          ) : profile.role === "admin" ? (
+            <div className="rounded-2xl border border-dashed border-[#d7d9d2] bg-white/50 p-5 sm:p-6">
+              <span className="text-xs font-bold tracking-[0.15em] text-[#9aa19b]">
+                NEXT STEP
+              </span>
+              <h3 className="mt-3 font-semibold text-[#536159]">
+                Invite your media team
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-[#7b857e]">
+                Once your brand kit is ready, invite members from the Team tab.
+              </p>
+            </div>
+          ) : null}
         </div>
       </section>
     </div>

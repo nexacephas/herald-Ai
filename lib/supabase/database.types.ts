@@ -7,6 +7,7 @@ export type Json =
   | Json[];
 
 export type Role = "admin" | "member";
+export type DesignType = "flyer" | "lyrics" | "verse";
 
 export type Profile = {
   id: string;
@@ -87,6 +88,86 @@ export type Database = {
           {
             foreignKeyName: "church_settings_updated_by_fkey";
             columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      songs: {
+        Row: {
+          id: string;
+          title: string;
+          lyrics: string;
+          slides: Json;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+          search_document: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          lyrics: string;
+          slides?: Json;
+          created_by: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          lyrics?: string;
+          slides?: Json;
+          created_by?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "songs_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      designs: {
+        Row: {
+          id: string;
+          design_type: DesignType;
+          title: string;
+          payload: Json;
+          export_path: string;
+          text_path: string | null;
+          created_by: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          design_type: DesignType;
+          title: string;
+          payload: Json;
+          export_path: string;
+          text_path?: string | null;
+          created_by: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          design_type?: DesignType;
+          title?: string;
+          payload?: Json;
+          export_path?: string;
+          text_path?: string | null;
+          created_by?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "designs_created_by_fkey";
+            columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];

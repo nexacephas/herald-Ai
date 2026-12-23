@@ -207,3 +207,6 @@ create policy "Admins can delete brand assets"
     bucket_id = 'brand-assets'
     and (select public.is_admin())
   );
+
+grant select, update on table public.profiles to authenticated;
+grant select, insert, update on table public.church_settings to authenticated;
